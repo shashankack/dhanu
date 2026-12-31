@@ -46,7 +46,7 @@ export type Spread = {
 };
 
 export const site = {
-  title: "For Dhanu",
+  title: "For Kullu <3",
   description: "A little something, from Shashank.",
 };
 
