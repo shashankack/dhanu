@@ -131,7 +131,7 @@ export const gift = {
     {
       id: "letter",
       label: "The pink letter",
-      message: "You know how much I love letters. This one means a lot.",
+      message: "I never received any letters. This was my first. It means a lot :p",
       x: 21,
       y: 40,
     },

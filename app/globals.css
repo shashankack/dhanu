@@ -36,6 +36,21 @@ body {
   overflow-x: clip;
 }
 
+body::-webkit-scrollbar {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--color-ivory);
+  border-radius: 0.25rem;
+}
+body::-webkit-scrollbar-thumb {
+  background: var(--color-burgundy);
+  border-radius: 0.25rem;
+}
+body::-webkit-scrollbar-track {
+  background: var(--color-ivory);
+  border-radius: 0.25rem;
+}
+
 ::selection {
   background: var(--color-blush);
 }
