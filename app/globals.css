@@ -1,26 +1,277 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ivory: #f6f0e7;
+  --color-blush: #e8c8c2;
+  --color-rose: #b77c7b;
+  --color-burgundy: #482b35;
+  --color-night: #2a131b;
+  --color-sage: #929b80;
+  --color-umber: #73574c;
+  --color-paper: #fbf7ef;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-hand: var(--font-reenie), "Segoe Print", cursive;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-ivory);
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--color-burgundy);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-blush);
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+@layer components {
+  /* Fine paper grain, laid over whatever background colour is set. */
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .34 0 0 0 0 .3 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+  }
+
+  .display {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: clamp(2.75rem, 7.2vw, 5.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .prose-body {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  .hand {
+    font-family: var(--font-hand);
+    font-size: 1.75rem;
+    line-height: 1.05;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0.7rem 1.6rem;
+    border-radius: 2px;
+    background: var(--color-burgundy);
+    color: var(--color-ivory);
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+
+  .button:hover {
+    background: #5d3a46;
+  }
+
+  .button:focus-visible {
+    outline-color: var(--color-burgundy);
+  }
+
+  .tape {
+    position: absolute;
+    width: 5.5rem;
+    height: 1.6rem;
+    background: rgb(226 205 168 / 0.72);
+    clip-path: polygon(0 0, 3% 20%, 0 40%, 3% 60%, 0 80%, 2% 100%, 98% 100%, 100% 80%, 97% 60%, 100% 40%, 97% 20%, 100% 0);
+  }
+
+  .print {
+    background: var(--color-paper);
+    box-shadow:
+      0 1px 1px rgb(72 43 53 / 0.14),
+      0 14px 34px -10px rgb(72 43 53 / 0.32);
+  }
+}
+
+/* ---- Flowers: petals open from the centre, stems draw themselves ---- */
+
+.petal {
+  transform: scale(0);
+  transform-origin: 0 0;
+  transform-box: view-box;
+  transition: transform 1.1s cubic-bezier(0.2, 0.9, 0.3, 1);
+  transition-delay: calc(0.7s + var(--i) * 0.055s);
+}
+
+.stem {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.3s ease-out;
+}
+
+.leaf {
+  opacity: 0;
+  transition: opacity 0.8s ease 0.8s;
+}
+
+.bloomed .petal {
+  transform: scale(1);
+}
+
+.bloomed .stem {
+  stroke-dashoffset: 0;
+}
+
+.bloomed .leaf {
+  opacity: 1;
+}
+
+.flower-svg {
+  transform-origin: 50% 100%;
+  transition: transform 0.9s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@media (hover: hover) {
+  button:hover > .flower-svg {
+    transform: rotate(1.8deg);
+  }
+}
+
+/* ---- Drifting petals and dust ---- */
+
+.drift {
+  position: absolute;
+  top: -8%;
+  animation: drift var(--t) linear var(--d) infinite;
+  will-change: transform;
+}
+
+.drift.once {
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+}
+
+.drift > svg {
+  display: block;
+  animation: sway 5s ease-in-out var(--d) infinite alternate;
+}
+
+@keyframes drift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--o);
+  }
+  88% {
+    opacity: var(--o);
+  }
+  100% {
+    transform: translate3d(var(--x), var(--fall, 110vh), 0) rotate(300deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(-18px) rotateY(0);
+  }
+  to {
+    transform: translateX(18px) rotateY(65deg);
+  }
+}
+
+.dust {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff3d6;
+  opacity: 0;
+  animation: dust var(--t) ease-in-out var(--d) infinite;
+}
+
+@keyframes dust {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translate3d(var(--x), -70px, 0);
+  }
+}
+
+.sunbeam {
+  animation: sunbeam 9s ease-in-out infinite alternate;
+}
+
+@keyframes sunbeam {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+.hotspot-ring {
+  animation: ring 2.8s ease-out infinite;
+}
+
+@keyframes ring {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  80%,
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(42 19 27 / 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift,
+  .dust,
+  .hotspot-ring {
+    display: none;
+  }
+
+  .sunbeam {
+    animation: none;
+  }
+
+  .petal,
+  .stem,
+  .leaf,
+  .flower-svg {
+    transition: none;
+  }
 }
